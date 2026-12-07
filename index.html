@@ -689,7 +689,7 @@
           <ul class="bullets">
             <li><strong>Purpose:</strong> Bring link/message safety checks, everyday AI drafting, curated opportunities, connected bots (such as CGPA Calculator and FUWARI Link Up), and synchronized points into one place.</li>
             <li><strong>Current Stage:</strong> Pre-use / early preview launch so users can explore the interface and workflows while backend and bot connections are finalized.</li>
-            <li><strong>Official Bot Entry:</strong> Connect with our Telegram bot via <a href="https://t.me/onkvahub_bot" target="_blank" rel="noopener" style="color: var(--brand);">@onkvahub_bot</a>.</li>
+            <li><strong>Official Bot Entry:</strong> Connect with our Telegram bot via <a href="https://t.me/onkva_bot" target="_blank" rel="noopener" style="color: var(--brand);">@onkva_bot</a>.</li>
           </ul>
         </div>
         <div id="legal-privacy" class="legal-panel card">
@@ -955,7 +955,7 @@
 
   // ——— COPY INVITE ———
   function copyInvite() {
-    const link = `https://t.me/onkvahub_bot?start=ref_${state.id}`;
+    const link = `https://t.me/onkva_bot?start=ref_${state.id}`;
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(link).catch(() => {});
     }
@@ -1021,63 +1021,57 @@
         handleTrigger(el);
       });
     });
-
-    // Make sure all .legal-pill buttons also switch tabs (already covered by selector, but double-check)
-    document.querySelectorAll(".legal-pill").forEach((pill) => {
-      // already in selector, but we can add direct listener if needed
-    });
   }
 
-  // ——— TELEGRAM INIT ———
   // ——— TELEGRAM INIT & DATABASE SYNC ———
-async function initTg() {
-  try {
-    const tg = window.Telegram && window.Telegram.WebApp;
-    if (tg && tg.initData) {
-      tg.ready();
-      tg.expand();
-      const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
-      
-      if (u) {
-        // 1. Set local state from Telegram
-        state.name = [u.first_name, u.last_name].filter(Boolean).join(" ") || (u.username ? "@" + u.username : "ONKVA Member");
-        state.id = "ONK-" + String(u.id).slice(-6);
+  async function initTg() {
+    try {
+      const tg = window.Telegram && window.Telegram.WebApp;
+      if (tg && tg.initData) {
+        tg.ready();
+        tg.expand();
+        const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
         
-        // 2. Register/Sync user with Railway Database (UPDATED URL)
-        const registerPayload = {
-          telegram_id: String(u.id),
-          username: u.username || "",
-          full_name: u.first_name || ""
-        };
-
-        try {
-          const regResponse = await fetch("https://onkva-production.up.railway.app/register", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(registerPayload)
-          });
-          const regData = await regResponse.json();
+        if (u) {
+          // 1. Set local state from Telegram
+          state.name = [u.first_name, u.last_name].filter(Boolean).join(" ") || (u.username ? "@" + u.username : "ONKVA Member");
+          state.id = "ONK-" + String(u.id).slice(-6);
           
-          // 3. Fetch Real Balance from Database (UPDATED URL)
-          if (regData.status === "success") {
-            const balanceResponse = await fetch(`https://onkva-production.up.railway.app/balance/${u.id}`);
-            const balanceData = await balanceResponse.json();
+          // 2. Register/Sync user with Railway Database
+          const registerPayload = {
+            telegram_id: String(u.id),
+            username: u.username || "",
+            full_name: u.first_name || ""
+          };
+
+          try {
+            const regResponse = await fetch("https://onkva-production.up.railway.app/register", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(registerPayload)
+            });
+            const regData = await regResponse.json();
             
-            if (balanceData.status === "success") {
-              state.pts = balanceData.balance; // Update points
-              state.vip = balanceData.is_vip; // Update VIP status
-              if (balanceData.onkva_id) state.id = balanceData.onkva_id; // Use real DB ID
+            // 3. Fetch Real Balance from Database
+            if (regData.status === "success") {
+              const balanceResponse = await fetch(`https://onkva-production.up.railway.app/balance/${u.id}`);
+              const balanceData = await balanceResponse.json();
+              
+              if (balanceData.status === "success") {
+                state.pts = balanceData.balance; // Update points
+                state.vip = balanceData.is_vip; // Update VIP status
+                if (balanceData.onkva_id) state.id = balanceData.onkva_id; // Use real DB ID
+              }
             }
+          } catch (apiErr) {
+            console.log("Database is sleeping. Displaying default UI.", apiErr);
           }
-        } catch (apiErr) {
-          console.log("Database is sleeping. Displaying default UI.", apiErr);
         }
       }
-    }
-  } catch (_) { /* ignore errors */ }
-  
-  // 4. Re-render the UI with the real data
-  render();
+    } catch (_) { /* ignore errors */ }
+    
+    // 4. Re-render the UI with the real data
+    render();
   }
 
   // ——— START ———
