@@ -1029,21 +1029,56 @@
   }
 
   // ——— TELEGRAM INIT ———
-  function initTg() {
-    try {
-      const tg = window.Telegram && window.Telegram.WebApp;
-      if (tg && tg.initData) {
-        tg.ready();
-        tg.expand();
-        const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
-        if (u) {
-          state.name = [u.first_name, u.last_name].filter(Boolean).join(" ") || (u.username ? "@" + u.username : "ONKVA Member");
-          state.id = "ONK-" + String(u.id).slice(-6);
+  // ——— TELEGRAM INIT & DATABASE SYNC ———
+async function initTg() {
+  try {
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg && tg.initData) {
+      tg.ready();
+      tg.expand();
+      const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+      
+      if (u) {
+        // 1. Set local state from Telegram
+        state.name = [u.first_name, u.last_name].filter(Boolean).join(" ") || (u.username ? "@" + u.username : "ONKVA Member");
+        state.id = "ONK-" + String(u.id).slice(-6);
+        
+        // 2. Register/Sync user with Railway Database
+        const registerPayload = {
+          telegram_id: String(u.id),
+          username: u.username || "",
+          full_name: u.first_name || ""
+        };
+
+        try {
+          const regResponse = await fetch("https://nokva-production.up.railway.app/register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(registerPayload)
+          });
+          const regData = await regResponse.json();
+          
+          // 3. Fetch Real Balance from Database
+          if (regData.status === "success") {
+            const balanceResponse = await fetch(`https://nokva-production.up.railway.app/balance/${u.id}`);
+            const balanceData = await balanceResponse.json();
+            
+            if (balanceData.status === "success") {
+              state.pts = balanceData.balance; // Update points
+              state.vip = balanceData.is_vip; // Update VIP status
+              if (balanceData.onkva_id) state.id = balanceData.onkva_id; // Use real DB ID
+            }
+          }
+        } catch (apiErr) {
+          console.log("Database is sleeping. Displaying default UI.", apiErr);
         }
       }
-    } catch (_) { /* ignore errors */ }
-    render();
-  }
+    }
+  } catch (_) { /* ignore errors */ }
+  
+  // 4. Re-render the UI with the real data
+  render();
+}
 
   // ——— START ———
   document.addEventListener("DOMContentLoaded", () => {
