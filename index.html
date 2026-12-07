@@ -356,7 +356,7 @@
       <div class="top-right">
         <button type="button" class="pts-chip" data-page="points">⚡ <span id="topPts">1,250 PTS</span></button>
         <button type="button" class="btn btn-ghost btn-sm" data-page="info" data-legal="about">About</button>
-        <a href="https://t.me/onkvahub_bot" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Bot Link ↗</a>
+        <a href="https://t.me/onkva_bot" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Bot Link ↗</a>
       </div>
     </header>
 
@@ -432,7 +432,7 @@
           <div class="card">
             <div class="k-label">Connected Bots</div>
             <div class="k-val">3 Bots</div>
-            <div class="k-sub">Hub • CGPA • FUWARI</div>
+            <div class="k-sub">Hub • CGPA • FUWUKARI</div>
           </div>
         </div>
       </section>
@@ -496,13 +496,13 @@
           <span class="badge">One Shared Balance</span>
         </div>
         <div class="card" style="margin-bottom: 16px;">
-          <div class="art-box"><span class="art-badge">ONKVA HUB • CGPA CALCULATOR • FUWARI LINK UP</span></div>
+          <div class="art-box"><span class="art-badge">ONKVA HUB • CGPA CALCULATOR • FUWUKARI LINK UP</span></div>
           <div class="card-title">How Connected Bots Sync Together <span class="badge">CENTRAL LEDGER</span></div>
           <p style="margin-bottom: 0;">Instead of keeping separate balances inside each bot, ONKVA links your main Telegram bot, CGPA Calculator, and FUWARI Link Up to one shared points record.</p>
         </div>
         <div class="grid-3">
           <div class="card">
-            <div class="card-title">ONKVA Hub Bot <span class="badge">MAIN BOT</span></div>
+            <div class="card-title">ONKVA Bot <span class="badge">MAIN BOT</span></div>
             <p>Your main Telegram bot link for daily check-ins, safety checks, AI tools, and launching the Mini App.</p>
             <ul class="bullets">
               <li>Fast access right inside Telegram.</li>
@@ -520,7 +520,7 @@
             <button type="button" class="btn btn-ghost btn-sm" style="width: 100%;" data-sync-bot="cgpa_calc" data-sync-title="CGPA Calculator Sync" data-sync-pts="20">Test +20 PTS Sync</button>
           </div>
           <div class="card">
-            <div class="card-title">FUWARI Link Up <span class="badge">COMMUNITY</span></div>
+            <div class="card-title">FUWUKARI Link Up <span class="badge">COMMUNITY</span></div>
             <p>Connects students and community members for study circles, announcements, and peer activities.</p>
             <ul class="bullets">
               <li>Supports community connection.</li>
@@ -863,7 +863,7 @@
       return notify("You already claimed today's pre-use bonus.");
     }
     state.dailyClaimed = true;
-    addPts("onkva_hub", "Pre-Use Daily Check-In", 50);
+    addPts("onkva", "Pre-Use Daily Check-In", 50);
   }
 
   // ——— SCAM CHECK ———
@@ -905,7 +905,7 @@
 
     out.style.borderColor = "var(--brand)";
     out.innerHTML = `<strong style="color:var(--brand);">${mode}:</strong>\n\nFor "${prompt}":\n• Start with the core point in plain words.\n• Add 2–3 clear, accurate details.\n• End with a simple next step.`;
-    addPts("onkva_hub", "Everyday AI Draft", 10);
+    addPts("onkva", "Everyday AI Draft", 10);
   }
 
   // ——— GPA CALCULATOR ———
@@ -1053,4 +1053,4 @@
 })();
 </script>
 </body>
-    </html>
+  </html>
