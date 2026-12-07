@@ -12,38 +12,47 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY);
 
 // --- 1. REGISTRATION ENDPOINT ---
 app.post('/register', async (req, res) => {
-    const { telegram_id, username, full_name } = req.body;
-    
-    // Check if user exists
-    const { data: existingUser } = await supabase
-        .from('users')
-        .select('*')
-        .eq('telegram_id', telegram_id)
-        .single();
+    try {
+        const { telegram_id, username, full_name } = req.body;
+        
+        // Check if user exists
+        const { data: existingUser } = await supabase
+            .from('users')
+            .select('*')
+            .eq('telegram_id', telegram_id)
+            .maybeSingle();
 
-    if (existingUser) {
-        return res.json({ status: "success", message: "User already exists", user: existingUser });
+        if (existingUser) {
+            return res.json({ status: "success", message: "User already exists", user: existingUser });
+        }
+
+        // Generate Universal ONKVA ID
+        const onkva_id = 'ONK-' + telegram_id.toString().slice(-6);
+        const referral_code = 'REF-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+
+        const { data: newUser, error } = await supabase
+            .from('users')
+            .insert([{ 
+                onkva_id, 
+                telegram_id, 
+                username: username || '', 
+                full_name: full_name || '', 
+                referral_code,
+                points_balance: 0 
+            }])
+            .select()
+            .single();
+
+        if (error) {
+            console.error("Supabase Error:", error);
+            return res.status(500).json({ error: error.message });
+        }
+        
+        res.json({ status: "success", message: "User registered", user: newUser });
+    } catch (err) {
+        console.error("Server Error:", err);
+        res.status(500).json({ error: err.message });
     }
-
-    // Generate Universal ONKVA ID (e.g., ONK-123456)
-    const onkva_id = 'ONK-' + telegram_id.toString().slice(-6);
-    const referral_code = 'REF-' + Math.random().toString(36).substring(2, 8).toUpperCase();
-
-    const { data: newUser, error } = await supabase
-        .from('users')
-        .insert([{ 
-            onkva_id, 
-            telegram_id, 
-            username, 
-            full_name, 
-            referral_code,
-            points_balance: 0 
-        }])
-        .select()
-        .single();
-
-    if (error) return res.status(500).json({ error: error.message });
-    res.json({ status: "success", message: "User registered", user: newUser });
 });
 
 // --- 2. BALANCE ENDPOINT ---
