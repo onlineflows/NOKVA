@@ -1043,7 +1043,7 @@ async function initTg() {
         state.name = [u.first_name, u.last_name].filter(Boolean).join(" ") || (u.username ? "@" + u.username : "ONKVA Member");
         state.id = "ONK-" + String(u.id).slice(-6);
         
-        // 2. Register/Sync user with Railway Database
+        // 2. Register/Sync user with Railway Database (UPDATED URL)
         const registerPayload = {
           telegram_id: String(u.id),
           username: u.username || "",
@@ -1051,16 +1051,16 @@ async function initTg() {
         };
 
         try {
-          const regResponse = await fetch("https://nokva-production.up.railway.app/register", {
+          const regResponse = await fetch("https://onkva-production.up.railway.app/register", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(registerPayload)
           });
           const regData = await regResponse.json();
           
-          // 3. Fetch Real Balance from Database
+          // 3. Fetch Real Balance from Database (UPDATED URL)
           if (regData.status === "success") {
-            const balanceResponse = await fetch(`https://nokva-production.up.railway.app/balance/${u.id}`);
+            const balanceResponse = await fetch(`https://onkva-production.up.railway.app/balance/${u.id}`);
             const balanceData = await balanceResponse.json();
             
             if (balanceData.status === "success") {
@@ -1078,7 +1078,7 @@ async function initTg() {
   
   // 4. Re-render the UI with the real data
   render();
-}
+  }
 
   // ——— START ———
   document.addEventListener("DOMContentLoaded", () => {
