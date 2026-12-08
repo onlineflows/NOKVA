@@ -475,11 +475,12 @@
   if (!tg || !tg.initDataUnsafe || !tg.initDataUnsafe.user) return notify("Please open this app inside Telegram.");
   
   const btn = document.getElementById("btnClaimDaily");
-  btn.textContent = "📺 Opening Bot...";
+  btn.textContent = "📺 Opening Ad...";
   btn.style.opacity = "0.7";
 
-  // 1. OPEN THE TELEGRAM BOT (Removed the slash before ad)
-  tg.openTelegramLink("https://t.me/onkva_bot?start=ad");
+  // 1. OPEN THE REAL WEB AD LINK (Replace with your actual Monetag link)
+  const adLink = "https://otieu.com/4/YOUR_MONETAG_LINK_HERE"; 
+  tg.openLink(adLink);
 
   // 2. GIVE THEM 3 POINTS AFTER 5 SECONDS
   setTimeout(async () => {
@@ -508,7 +509,7 @@
           btn.style.opacity = "1";
       }
   }, 5000); 
-}
+  }
 
 async function playGame(gameType) {
   const btn = document.querySelector(`[data-game="${gameType}"]`);
