@@ -455,52 +455,47 @@
   }
   }
 
-  async function claimDaily() {
-    if (state.dailyClaimed) return notify("You already claimed today's reward. Come back tomorrow!");
-    const tg = window.Telegram && window.Telegram.WebApp;
-    if (!tg || !tg.initDataUnsafe || !tg.initDataUnsafe.user) return notify("Please open this app inside Telegram to claim points.");
-    
-    const telegramId = tg.initDataUnsafe.user.id;
-    const btn = document.getElementById("btnClaimDaily");
-    btn.textContent = "Loading...";
+  // ——— CLAIM DAILY (AD-LOCKED) ———
+async function claimDaily() {
+  if (state.dailyClaimed) return notify("You already claimed today's reward. Come back tomorrow!");
+  
+  const tg = window.Telegram && window.Telegram.WebApp;
+  if (!tg || !tg.initDataUnsafe || !tg.initDataUnsafe.user) return notify("Please open this app inside Telegram to claim points.");
+  
+  const telegramId = tg.initDataUnsafe.user.id;
+  const btn = document.getElementById("btnClaimDaily");
+  
+  // 1. Simulate the Ad (In the future, this is where Telebot Ad SDK goes)
+  btn.textContent = "📺 Watching Ad...";
+  btn.style.opacity = "0.7";
+  notify("Watching 15s Ad...");
 
-    try {
-      const response = await fetch("https://onkva-production.up.railway.app/earn", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ telegram_id: String(telegramId), points: 50, activity_code: "daily_checkin" })
-      });
-      const data = await response.json();
-      
-      if (data.status === "success") {
-        state.pts = data.new_balance;
-        state.dailyClaimed = true;
-        render();
-        notify("✅ +50 PTS Added!");
-      } else {
-        state.dailyClaimed = true;
-        render();
-        notify("⚠️ " + data.message);
+  setTimeout(async () => {
+      try {
+          // 2. Send the earn request to Railway (Only 20 Points now)
+          const response = await fetch("https://onkva-production.up.railway.app/earn", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ telegram_id: String(telegramId), points: 20, activity_code: "daily_ad" })
+          });
+          const data = await response.json();
+          
+          if (data.status === "success") {
+              state.pts = data.new_balance;
+              state.dailyClaimed = true;
+              render();
+              notify("✅ +20 PTS Added from Ad!");
+          } else {
+              state.dailyClaimed = true;
+              render();
+              notify("⚠️ " + data.message);
+          }
+      } catch (err) {
+          notify("Error connecting to database.");
+          btn.textContent = "Watch Ad & Earn 20 PTS";
+          btn.style.opacity = "1";
       }
-    } catch (err) {
-      notify("Error connecting to database.");
-      btn.textContent = "Claim +50 Pre-Use PTS";
-    }
-  }
-
-  async function playGame(gameType) {
-    const btn = document.querySelector(`[data-game="${gameType}"]`);
-    if (state.vip) {
-      notify("👑 VIP Perk: Ads Skipped!");
-      await triggerGameWin(gameType, 50);
-    } else {
-      btn.textContent = "Watching Ad...";
-      notify("📺 Watching 15s Ad...");
-      setTimeout(async () => {
-        await triggerGameWin(gameType, 25);
-        btn.textContent = "Play Again";
-      }, 3000);
-    }
+  }, 3000); // 3 second delay to simulate the ad
   }
 
   async function triggerGameWin(gameType, pointsEarned) {
