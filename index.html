@@ -417,27 +417,42 @@
   }
 
   function render() {
-    const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-    setText("sideId", state.id);
-    setText("statId", state.id);
-    setText("sideUser", state.name);
-    setText("topPts", state.pts.toLocaleString() + " PTS");
-    setText("statPts", state.pts.toLocaleString());
-    setText("walletPts", state.pts.toLocaleString() + " PTS");
-    setText("statTier", state.vip ? "VIP 2X" : "STANDARD");
+  const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+  
+  // Update the new Home UI
+  setText("greetingName", state.name.split(' ')[0]); // Just their first name
+  setText("statPts", state.pts.toLocaleString());
+  setText("statId", state.id);
+  setText("nairaValue", "₦" + (state.pts / 10).toFixed(2)); // 10 PTS = N1
+  
+  // Top Bar
+  setText("topPts", state.pts.toLocaleString() + " PTS");
+  
+  // Other pages
+  setText("sideId", state.id);
+  setText("sideUser", state.name);
+  setText("walletPts", state.pts.toLocaleString() + " PTS");
+  setText("statTier", state.vip ? "VIP 2X" : "STANDARD");
 
-    const dailyBtn = document.getElementById("btnClaimDaily");
-    if (dailyBtn) {
-      if (state.dailyClaimed) {
-        dailyBtn.textContent = "✅ Claimed Today";
-        dailyBtn.style.opacity = "0.5";
-        dailyBtn.style.pointerEvents = "none";
-      } else {
-        dailyBtn.textContent = "Claim +50 Pre-Use PTS";
-        dailyBtn.style.opacity = "1";
-        dailyBtn.style.pointerEvents = "auto";
-      }
+  const dailyBtn = document.getElementById("btnClaimDaily");
+  if (dailyBtn) {
+    if (state.dailyClaimed) {
+      dailyBtn.textContent = "✅ Claimed Today";
+      dailyBtn.style.opacity = "0.5";
+      dailyBtn.style.pointerEvents = "none";
+    } else {
+      dailyBtn.textContent = "Claim +50 PTS";
+      dailyBtn.style.opacity = "1";
+      dailyBtn.style.pointerEvents = "auto";
     }
+  }
+
+  const txBox = document.getElementById("txBox");
+  if (txBox) {
+    txBox.innerHTML = state.txs.slice(0, 6).map((x) => `
+      <div class="tx-row"><div><div class="tx-t">${x.title}</div><div class="tx-s">${x.bot} • ${x.when}</div></div><div class="tx-a">${x.delta >= 0 ? "+" : ""}${x.delta} PTS</div></div>
+    `).join("");
+  }
   }
 
   async function claimDaily() {
