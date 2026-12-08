@@ -205,33 +205,64 @@
     </header>
 
     <div class="container">
-      <section id="page-home" class="page active">
-        <div class="hero">
-          <div class="pill-tag">ONKVA • ONLINEFLOWS NETWORK</div>
-          <h1>Verify First. Move Smarter. <span>Earn with ONKVA.</span></h1>
-          <p>Welcome to the <strong>ONKVA Pre-Use Launch</strong> by <strong>Onlineflows</strong>. ONKVA brings together everyday AI help, link and message safety checks, connected bots, curated opportunities, and shared points under one clear experience.</p>
-          <div class="btn-row">
-            <button type="button" class="btn btn-primary" data-page="verify">Try Verify &amp; AI</button>
-            <button type="button" class="btn btn-ghost" id="btnClaimDaily">Claim +50 Pre-Use PTS</button>
-            <a href="https://t.me/onkva_bot" target="_blank" rel="noopener" class="btn btn-ghost">Open Telegram Bot ↗</a>
-            <button type="button" class="btn btn-ghost" data-page="info" data-legal="about">About, Privacy &amp; Terms</button>
-          </div>
-        </div>
+      <!-- ==================== PAGE: HOME ==================== -->
+<section id="page-home" class="page active">
+  <!-- 1. The Glowing Balance Card -->
+  <div class="hero" style="background: linear-gradient(135deg, rgba(17, 30, 54, 0.9), rgba(12, 21, 38, 0.9)); text-align: center; padding: 30px 20px;">
+    <div class="pill-tag" style="margin-bottom: 15px;">👋 Welcome back, <span id="greetingName">Explorer</span></div>
+    
+    <div class="k-label" style="font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;">Your ONKVA Balance</div>
+    <div style="display: flex; align-items: center; justify-content: center; gap: 10px; margin: 10px 0;">
+      <span style="font-size: 2.5rem;">🪙</span>
+      <span id="statPts" style="font-family: 'JetBrains Mono', monospace; font-size: 3.5rem; font-weight: 800; color: var(--brand); text-shadow: 0 0 20px rgba(0, 229, 195, 0.4); line-height: 1;">0</span>
+      <span style="font-size: 1.2rem; font-weight: 700; color: var(--ink-body); margin-top: 15px;">PTS</span>
+    </div>
+    <div class="k-sub" style="font-size: 0.9rem; margin-bottom: 20px;">Value: <span id="nairaValue">₦0.00</span> • ID: <span id="statId">LOADING...</span></div>
+    
+    <a href="https://t.me/onkva_bot" target="_blank" class="btn btn-primary" style="width: 100%; padding: 15px; font-size: 1rem; border-radius: 99px;">
+      📥 Cashout via Bot
+    </a>
+  </div>
 
-        <div class="sec-head"><h2>Home &amp; Story</h2><span class="badge">Pre-Use Guide</span></div>
-        <div class="grid-3">
-          <div class="card"><div class="num-pill">01</div><div class="card-title">What ONKVA Does <span class="badge">ONE HUB</span></div><p>Connects our website, Telegram bot, and Mini App so you have helpful daily tools in one place.</p><ul class="bullets"><li>Checks suspicious links, offers, and messages before you act.</li><li>Helps draft study notes, summaries, and clear messages.</li><li>Keeps one shared points record across ONKVA and connected bots.</li></ul></div>
-          <div class="card"><div class="num-pill" style="animation-delay: 0.6s;">02</div><div class="card-title">How It Helps You <span class="badge">EVERYDAY VALUE</span></div><p>Built in plain language for students, creators, and everyday users who want clarity and speed.</p><ul class="bullets"><li>Spots common scam red flags like fake fees or rushed urgency.</li><li>Saves time explaining ideas, writing drafts, and finding leads.</li><li>Shows your points and VIP status clearly in one spot.</li></ul></div>
-          <div class="card"><div class="num-pill" style="animation-delay: 1.2s;">03</div><div class="card-title">The Problem We Solve <span class="badge">REAL TRUST</span></div><p>Replaces scattered tools, risky links, and disconnected balances with one organized platform.</p><ul class="bullets"><li>One universal ONKVA ID instead of separate point tallies.</li><li>Clear safety tips before sharing personal info or sending fees.</li><li>Revenue-aligned rewards via Onlineflows, Stars &amp; Flutterwave.</li></ul></div>
-        </div>
+  <!-- 2. The Quick Tools Grid -->
+  <div class="sec-head" style="margin-top: 30px;">
+    <h2>Explore ONKVA</h2>
+    <span class="badge">ONE HUB</span>
+  </div>
+  
+  <div class="grid-2" style="gap: 12px;">
+    <div class="card" data-page="verify" style="cursor: pointer; text-align: center; padding: 20px 10px; background: linear-gradient(180deg, var(--bg-card), rgba(12, 21, 38, 0.6));">
+      <div style="font-size: 2.5rem; margin-bottom: 10px;">🛡️</div>
+      <div style="font-weight: 700; color: var(--ink-main);">NEXA Verify</div>
+      <div style="font-size: 0.75rem; color: var(--ink-muted);">Check links & messages</div>
+    </div>
+    
+    <div class="card" data-page="verify" style="cursor: pointer; text-align: center; padding: 20px 10px; background: linear-gradient(180deg, var(--bg-card), rgba(12, 21, 38, 0.6));">
+      <div style="font-size: 2.5rem; margin-bottom: 10px;">🤖</div>
+      <div style="font-weight: 700; color: var(--ink-main);">ONKVA AI</div>
+      <div style="font-size: 0.75rem; color: var(--ink-muted);">Draft notes & messages</div>
+    </div>
 
-        <div class="grid-4">
-          <div class="card"><div class="k-label">Universal ONKVA ID</div><div id="statId" class="k-val">LOADING...</div><div class="k-sub">Ready for bot &amp; app sync</div></div>
-          <div class="card"><div class="k-label">Pre-Use Points</div><div id="statPts" class="k-val">0</div><div class="k-sub">Central ledger preview</div></div>
-          <div class="card"><div class="k-label">Membership Tier</div><div id="statTier" class="k-val">STANDARD</div><div class="k-sub">VIP 2X preview ready</div></div>
-          <div class="card"><div class="k-label">Connected Bots</div><div class="k-val">3 Bots</div><div class="k-sub">Hub • CGPA • FUWUKARI</div></div>
-        </div>
-      </section>
+    <div class="card" data-page="arcade" style="cursor: pointer; text-align: center; padding: 20px 10px; background: linear-gradient(180deg, var(--bg-card), rgba(12, 21, 38, 0.6));">
+      <div style="font-size: 2.5rem; margin-bottom: 10px;">🎮</div>
+      <div style="font-weight: 700; color: var(--ink-main);">Arcade</div>
+      <div style="font-size: 0.75rem; color: var(--ink-muted);">Play games & earn</div>
+    </div>
+
+    <div class="card" data-page="points" style="cursor: pointer; text-align: center; padding: 20px 10px; background: linear-gradient(180deg, var(--bg-card), rgba(12, 21, 38, 0.6));">
+      <div style="font-size: 2.5rem; margin-bottom: 10px;">💳</div>
+      <div style="font-weight: 700; color: var(--ink-main);">Wallet</div>
+      <div style="font-size: 0.75rem; color: var(--ink-muted);">Cashout & VIP</div>
+    </div>
+  </div>
+
+  <!-- 3. Daily Claim Button -->
+  <div class="card" style="margin-top: 20px; border-color: var(--brand-border); background: rgba(0, 229, 195, 0.05);">
+    <div class="card-title">Daily Bonus <span class="badge">+50 PTS</span></div>
+    <p>Claim your daily reward once every 24 hours to boost your balance.</p>
+    <button type="button" class="btn btn-primary" style="width: 100%;" id="btnClaimDaily">Claim +50 PTS</button>
+  </div>
+  </section>
 
       <section id="page-verify" class="page">
         <div class="sec-head"><h2>Verify &amp; AI Workspace</h2><span class="badge">+15 PTS per check</span></div>
