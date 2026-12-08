@@ -43,40 +43,46 @@
                   radial-gradient(circle at 85% 20%, rgba(0, 229, 195, 0.06), transparent 42%);
       pointer-events: none; z-index: 0;
     }
-    
-    /* ——— ANIMATIONS ——— */
+    /* ——— KEYFRAMES ——— */
     @keyframes pulseTeal { 0% { box-shadow: 0 0 0 0 rgba(0, 229, 195, 0.55); } 70% { box-shadow: 0 0 0 9px rgba(0, 229, 195, 0); } 100% { box-shadow: 0 0 0 0 rgba(0, 229, 195, 0); } }
     @keyframes sweepBeam { 0% { transform: translateX(-130%) skewX(-18deg); opacity: 0; } 25% { opacity: 0.45; } 75% { opacity: 0.45; } 100% { transform: translateX(250%) skewX(-18deg); opacity: 0; } }
     @keyframes floatSweet { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
     @keyframes viewIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
     /* ——— LAYOUT ——— */
     .app { position: relative; z-index: 1; display: flex; min-height: 100vh; width: 100%; max-width: 1680px; margin: 0 auto; }
+    .sidebar { display: none; width: 260px; flex-shrink: 0; background: var(--bg-card); border-right: 1px solid var(--brand-line); padding: 20px 14px; flex-direction: column; justify-content: space-between; position: sticky; top: 0; height: 100vh; z-index: 20; }
+    @media (min-width: 900px) { .sidebar { display: flex; } .bottom-nav { display: none !important; } }
+    .nav-list { display: flex; flex-direction: column; gap: 6px; margin-top: 22px; }
+    .nav-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 11px 13px; border-radius: var(--radius-sm); border: 1px solid transparent; background: transparent; color: var(--ink-body); font-family: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer; text-align: left; transition: all 0.25s var(--ease); }
+    .nav-item:hover { background: var(--brand-soft); color: var(--ink-main); transform: translateX(3px); }
+    .nav-item.active { background: var(--brand-soft); border-color: var(--brand-border); color: var(--brand); }
+    .nav-item svg { width: 18px; height: 18px; stroke: currentColor; flex-shrink: 0; pointer-events: none; }
     .main { flex: 1; min-width: 0; width: 100%; padding-bottom: calc(var(--nav-h) + var(--safe-bottom) + 28px); }
-    
-    .topbar {
-      position: sticky; top: 0; z-index: 25; height: 62px; padding: 0 12px;
-      background: rgba(7, 13, 25, 0.94); backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--brand-line);
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    }
+    @media (min-width: 900px) { .main { padding-bottom: 40px; } }
+    .topbar { position: sticky; top: 0; z-index: 25; height: 62px; padding: 0 12px; background: rgba(7, 13, 25, 0.94); backdrop-filter: blur(14px); border-bottom: 1px solid var(--brand-line); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    @media (min-width: 900px) { .topbar { padding: 0 24px; } .mob-brand { display: none; } }
     .mob-brand { display: flex; align-items: center; gap: 7px; min-width: 0; }
     .status-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 999px; background: var(--bg-elev); border: 1px solid var(--brand-line); color: var(--brand); font-size: 0.7rem; font-weight: 700; white-space: nowrap; }
     .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--brand); animation: pulseTeal 2.2s infinite; flex-shrink: 0; }
     .top-right { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
-    .pts-chip { display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; border-radius: 999px; background: var(--brand-soft); border: 1px solid var(--brand-border); color: var(--brand); font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
-
+    .pts-chip { display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; border-radius: 999px; background: var(--brand-soft); border: 1px solid var(--brand-border); color: var(--brand); font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; font-weight: 700; cursor: pointer; white-space: nowrap; transition: transform 0.22s var(--ease); }
+    .pts-chip:hover { transform: translateY(-1px); }
     .container { width: 100%; max-width: 1280px; margin: 0 auto; padding: 16px 12px; }
+    @media (min-width: 768px) { .container { padding: 26px; } }
     .page { display: none; }
     .page.active { display: block; animation: viewIn 0.34s var(--ease); }
 
     /* ——— HERO & CARDS ——— */
     .hero { position: relative; overflow: hidden; background: linear-gradient(150deg, var(--bg-elev) 0%, var(--bg-card) 100%); border: 1px solid var(--brand-border); border-radius: var(--radius-lg); padding: 22px 16px; margin-bottom: 20px; }
     .hero::after { content: ""; position: absolute; top: 0; bottom: 0; width: 32%; background: linear-gradient(90deg, transparent, rgba(0, 229, 195, 0.08), transparent); animation: sweepBeam 6s var(--ease) infinite; pointer-events: none; }
+    @media (min-width: 768px) { .hero { padding: 32px 34px; } }
     .pill-tag { display: inline-block; padding: 5px 11px; border-radius: 999px; background: var(--brand-soft); border: 1px solid var(--brand-border); color: var(--brand); font-size: 0.7rem; font-weight: 700; margin-bottom: 12px; }
     .hero h1 { font-size: clamp(1.45rem, 3.2vw, 2.35rem); font-weight: 800; line-height: 1.18; margin-bottom: 10px; }
     .hero h1 span { color: var(--brand); }
     .hero p { color: var(--ink-body); font-size: 0.94rem; max-width: 720px; margin-bottom: 18px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 9px; }
     
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 15px; border-radius: var(--radius-sm); border: 1px solid transparent; font-family: inherit; font-size: 0.86rem; font-weight: 700; cursor: pointer; text-decoration: none; white-space: nowrap; transition: all 0.24s var(--ease); }
     .btn:active { transform: scale(0.97); }
@@ -84,18 +90,32 @@
     .btn-primary:hover { background: var(--brand-dark); transform: translateY(-2px); }
     .btn-ghost { background: var(--bg-btn); color: var(--ink-main); border-color: var(--brand-line); }
     .btn-ghost:hover { border-color: var(--brand-border); background: var(--brand-soft); transform: translateY(-2px); }
+    .btn-sm { padding: 7px 11px; font-size: 0.76rem; }
+    
+    .grid-4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 20px; }
+    @media (min-width: 900px) { .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; } }
+    .grid-3 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-bottom: 20px; }
+    @media (min-width: 720px) { .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 1120px) { .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; } }
+    .grid-2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-bottom: 20px; }
+    @media (min-width: 860px) { .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; } }
 
     .card { min-width: 0; background: var(--bg-card); border: 1px solid var(--brand-line); border-radius: var(--radius-md); padding: 16px; transition: transform 0.28s var(--ease), border-color 0.28s var(--ease); }
     .card:hover { transform: translateY(-3px); border-color: var(--brand-border); }
+    .art-box { width: 100%; aspect-ratio: 16 / 9; border-radius: var(--radius-sm); border: 1px solid var(--brand-border); background: linear-gradient(135deg, var(--bg-elev), var(--bg-base)); margin-bottom: 12px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+    .art-box::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(0, 229, 195, 0.09), transparent); animation: sweepBeam 5.5s var(--ease) infinite; pointer-events: none; }
+    .art-badge { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 700; color: var(--brand); padding: 6px 12px; border-radius: 999px; background: var(--brand-soft); border: 1px solid var(--brand-border); animation: floatSweet 3.6s ease-in-out infinite; }
     .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
     .sec-head h2 { font-size: 1.12rem; font-weight: 800; }
     .badge { font-size: 0.68rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--brand-soft); border: 1px solid var(--brand-line); color: var(--brand); white-space: nowrap; }
-
-    /* ——— GRIDS ——— */
-    .grid-2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-bottom: 20px; }
-    @media (min-width: 860px) { .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; } }
-    .grid-3 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-bottom: 20px; }
-    @media (min-width: 720px) { .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .num-pill { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 9px; background: var(--brand-soft); border: 1px solid var(--brand-border); color: var(--brand); font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 0.82rem; margin-bottom: 10px; animation: floatSweet 4s ease-in-out infinite; }
+    .card-title { font-size: 1rem; font-weight: 700; margin-bottom: 7px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .card p { font-size: 0.88rem; color: var(--ink-body); margin-bottom: 10px; }
+    .bullets { list-style: none; display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; font-size: 0.84rem; color: var(--ink-body); }
+    .bullets li::before { content: "• "; color: var(--brand); font-weight: 700; }
+    .k-label { font-size: 0.74rem; color: var(--ink-muted); font-weight: 600; margin-bottom: 4px; }
+    .k-val { font-family: 'JetBrains Mono', monospace; font-size: 1.24rem; font-weight: 700; }
+    .k-sub { font-size: 0.74rem; color: var(--brand); font-weight: 600; margin-top: 3px; }
 
     /* ——— FORMS ——— */
     .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
@@ -111,25 +131,62 @@
     .tx-s { font-size: 0.72rem; color: var(--ink-muted); font-family: 'JetBrains Mono', monospace; }
     .tx-a { font-family: 'JetBrains Mono', monospace; font-size: 0.86rem; font-weight: 700; color: var(--brand); white-space: nowrap; }
 
-    /* ——— BOTTOM NAV ——— */
-    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 60; height: calc(var(--nav-h) + var(--safe-bottom)); padding: 5px 4px var(--safe-bottom); background: rgba(7, 13, 25, 0.98); backdrop-filter: blur(16px); border-top: 1px solid var(--brand-line); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; touch-action: manipulation; }
-    .mob-btn { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: transparent; border: 1px solid transparent; border-radius: 10px; color: var(--ink-muted); font-family: inherit; font-size: 0.58rem; font-weight: 700; cursor: pointer; padding: 3px 1px; transition: all 0.22s var(--ease); touch-action: manipulation; }
-    .mob-btn svg { width: 20px; height: 20px; stroke: currentColor; pointer-events: none; }
+    /* ——— LEGAL TABS ——— */
+    .legal-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .legal-pill { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--brand-line); background: var(--bg-btn); color: var(--ink-body); font-family: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; transition: all 0.22s var(--ease); }
+    .legal-pill.active { background: var(--brand); color: var(--bg-base); border-color: var(--brand); }
+    .legal-panel { display: none; }
+    .legal-panel.active { display: block; animation: viewIn 0.25s var(--ease); }
+
+    /* ——— MOBILE NAV ——— */
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 60; height: calc(var(--nav-h) + var(--safe-bottom)); padding: 5px 4px var(--safe-bottom); background: rgba(7, 13, 25, 0.98); backdrop-filter: blur(16px); border-top: 1px solid var(--brand-line); display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; touch-action: manipulation; }
+    .mob-btn { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: transparent; border: 1px solid transparent; border-radius: 10px; color: var(--ink-muted); font-family: inherit; font-size: 0.55rem; font-weight: 700; cursor: pointer; padding: 3px 1px; transition: all 0.22s var(--ease); touch-action: manipulation; }
+    .mob-btn svg { width: 17px; height: 17px; stroke: currentColor; pointer-events: none; }
     .mob-btn span { pointer-events: none; white-space: nowrap; }
     .mob-btn.active { color: var(--brand); background: var(--brand-soft); border-color: var(--brand-line); }
 
     /* ——— TOAST ——— */
     .toast { position: fixed; bottom: calc(var(--nav-h) + var(--safe-bottom) + 12px); left: 50%; transform: translateX(-50%) translateY(16px); max-width: calc(100vw - 24px); background: var(--bg-elev); border: 1px solid var(--brand); color: var(--ink-main); padding: 9px 15px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; opacity: 0; pointer-events: none; transition: all 0.28s var(--ease); z-index: 80; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    @media (min-width: 900px) { .toast { bottom: 24px; } }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    /* ——— K-VALUES ——— */
-    .k-label { font-size: 0.74rem; color: var(--ink-muted); font-weight: 600; margin-bottom: 4px; }
-    .k-val { font-family: 'JetBrains Mono', monospace; font-size: 1.24rem; font-weight: 700; }
-    .k-sub { font-size: 0.74rem; color: var(--brand); font-weight: 600; margin-top: 3px; }
+    /* ——— FOOTER ——— */
+    footer { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--brand-line); color: var(--ink-muted); font-size: 0.8rem; display: flex; flex-direction: column; gap: 10px; }
+    .footer-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 14px; }
+    .footer-link { background: none; border: none; color: var(--brand); font-family: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
   </style>
 </head>
 <body>
 <div class="app">
+  <aside class="sidebar">
+    <div>
+      <div style="padding: 4px 6px;">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 52" width="205" height="48" fill="none">
+          <path d="M26 4L44 14.4V35.2L26 45.6L8 35.2V14.4L26 4Z" stroke="#00E5C3" stroke-width="2.8" fill="rgba(0,229,195,0.12)"/>
+          <path d="M19 25.2L23.8 30L33.8 19.6" stroke="#00E5C3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="54" y="30" fill="#F4F8FB" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="22" letter-spacing="2">ONKVA</text>
+          <text x="55" y="42" fill="#00E5C3" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="8" letter-spacing="2">BY ONLINEFLOWS</text>
+        </svg>
+      </div>
+      <div class="nav-list">
+        <button type="button" class="nav-item active" data-page="home"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Home &amp; Story</button>
+        <button type="button" class="nav-item" data-page="verify"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Verify &amp; AI</button>
+        <button type="button" class="nav-item" data-page="bots"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="8" width="18" height="12" rx="3"/><path d="M12 2v6"/></svg>Connected Bots</button>
+        <button type="button" class="nav-item" data-page="opportunities"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>Opportunities</button>
+        <button type="button" class="nav-item" data-page="arcade"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M14.5 10c-.83 0-1.5-.67-1.5-1.5v-5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5v5c0 .83-.67 1.5-1.5 1.5z"/><path d="M20.5 10H19V8.5c0-.83-.67-1.5-1.5-1.5S16 7.67 16 8.5V10h-1.5c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5H16v1.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5V13h1.5c.83 0 1.5-.67 1.5-1.5s-.67-1.5-1.5-1.5z"/><path d="M9.5 14c-.83 0-1.5-.67-1.5-1.5v-5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5v5c0 .83-.67 1.5-1.5 1.5z"/><path d="M5 10H3.5c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5H5v1.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5V13h1.5c.83 0 1.5-.67 1.5-1.5s-.67-1.5-1.5-1.5H8V8.5c0-.83-.67-1.5-1.5-1.5S5 7.67 5 8.5V10z"/></svg>Arcade</button>
+        <button type="button" class="nav-item" data-page="points"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M16 12h.01"/></svg>Points &amp; VIP</button>
+        <button type="button" class="nav-item" data-page="info" data-legal="about"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>About &amp; Legal</button>
+      </div>
+    </div>
+    <div class="card" style="padding: 13px; background: var(--bg-base);">
+      <div class="k-label">PRE-USE ID</div>
+      <div id="sideId" class="k-val" style="font-size: 0.9rem; color: var(--brand);">LOADING...</div>
+      <div id="sideUser" style="font-size: 0.78rem; color: var(--ink-body); margin-bottom: 10px;">Early Explorer</div>
+      <a href="https://t.me/onkva_bot" target="_blank" rel="noopener" class="btn btn-ghost btn-sm" style="width: 100%;">Telegram Bot Link ↗</a>
+    </div>
+  </aside>
+
   <div class="main">
     <header class="topbar">
       <div class="mob-brand">
@@ -142,125 +199,157 @@
       </div>
       <div class="top-right">
         <button type="button" class="pts-chip" data-page="points">⚡ <span id="topPts">0 PTS</span></button>
+        <button type="button" class="btn btn-ghost btn-sm" data-page="info" data-legal="about">About</button>
+        <a href="https://t.me/onkva_bot" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Bot Link ↗</a>
       </div>
     </header>
 
     <div class="container">
-      <!-- ==================== PAGE: HOME ==================== -->
       <section id="page-home" class="page active">
         <div class="hero">
           <div class="pill-tag">ONKVA • ONLINEFLOWS NETWORK</div>
           <h1>Verify First. Move Smarter. <span>Earn with ONKVA.</span></h1>
-          <p>Welcome to the <strong>ONKVA Pre-Use Launch</strong>. We bring together everyday AI help, link safety checks, connected bots, and shared points under one clear experience.</p>
-          <div class="btn-row" style="display: flex; gap: 10px; flex-wrap: wrap;">
-            <button type="button" class="btn btn-primary" id="btnClaimDaily">Claim +50 Pre-Use PTS</button>
-            <button type="button" class="btn btn-ghost" data-page="verify">Try NEXA Verify</button>
+          <p>Welcome to the <strong>ONKVA Pre-Use Launch</strong> by <strong>Onlineflows</strong>. ONKVA brings together everyday AI help, link and message safety checks, connected bots, curated opportunities, and shared points under one clear experience.</p>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" data-page="verify">Try Verify &amp; AI</button>
+            <button type="button" class="btn btn-ghost" id="btnClaimDaily">Claim +50 Pre-Use PTS</button>
+            <a href="https://t.me/onkva_bot" target="_blank" rel="noopener" class="btn btn-ghost">Open Telegram Bot ↗</a>
+            <button type="button" class="btn btn-ghost" data-page="info" data-legal="about">About, Privacy &amp; Terms</button>
           </div>
         </div>
 
+        <div class="sec-head"><h2>Home &amp; Story</h2><span class="badge">Pre-Use Guide</span></div>
         <div class="grid-3">
-          <div class="card">
-            <div class="k-label">Universal ONKVA ID</div>
-            <div id="statId" class="k-val">LOADING...</div>
-            <div class="k-sub">Syncing with database...</div>
-          </div>
-          <div class="card">
-            <div class="k-label">Your Points Balance</div>
-            <div id="statPts" class="k-val">0</div>
-            <div class="k-sub">Min cashout: 10,000 PTS</div>
-          </div>
-          <div class="card">
-            <div class="k-label">Membership Tier</div>
-            <div id="statTier" class="k-val">STANDARD</div>
-            <div class="k-sub">VIP 2X preview ready</div>
-          </div>
+          <div class="card"><div class="num-pill">01</div><div class="card-title">What ONKVA Does <span class="badge">ONE HUB</span></div><p>Connects our website, Telegram bot, and Mini App so you have helpful daily tools in one place.</p><ul class="bullets"><li>Checks suspicious links, offers, and messages before you act.</li><li>Helps draft study notes, summaries, and clear messages.</li><li>Keeps one shared points record across ONKVA and connected bots.</li></ul></div>
+          <div class="card"><div class="num-pill" style="animation-delay: 0.6s;">02</div><div class="card-title">How It Helps You <span class="badge">EVERYDAY VALUE</span></div><p>Built in plain language for students, creators, and everyday users who want clarity and speed.</p><ul class="bullets"><li>Spots common scam red flags like fake fees or rushed urgency.</li><li>Saves time explaining ideas, writing drafts, and finding leads.</li><li>Shows your points and VIP status clearly in one spot.</li></ul></div>
+          <div class="card"><div class="num-pill" style="animation-delay: 1.2s;">03</div><div class="card-title">The Problem We Solve <span class="badge">REAL TRUST</span></div><p>Replaces scattered tools, risky links, and disconnected balances with one organized platform.</p><ul class="bullets"><li>One universal ONKVA ID instead of separate point tallies.</li><li>Clear safety tips before sharing personal info or sending fees.</li><li>Revenue-aligned rewards via Onlineflows, Stars &amp; Flutterwave.</li></ul></div>
+        </div>
+
+        <div class="grid-4">
+          <div class="card"><div class="k-label">Universal ONKVA ID</div><div id="statId" class="k-val">LOADING...</div><div class="k-sub">Ready for bot &amp; app sync</div></div>
+          <div class="card"><div class="k-label">Pre-Use Points</div><div id="statPts" class="k-val">0</div><div class="k-sub">Central ledger preview</div></div>
+          <div class="card"><div class="k-label">Membership Tier</div><div id="statTier" class="k-val">STANDARD</div><div class="k-sub">VIP 2X preview ready</div></div>
+          <div class="card"><div class="k-label">Connected Bots</div><div class="k-val">3 Bots</div><div class="k-sub">Hub • CGPA • FUWUKARI</div></div>
         </div>
       </section>
 
-      <!-- ==================== PAGE: VERIFY ==================== -->
       <section id="page-verify" class="page">
-        <div class="sec-head">
-          <h2>NEXA Verify Workspace</h2>
-          <span class="badge">SAFETY</span>
-        </div>
+        <div class="sec-head"><h2>Verify &amp; AI Workspace</h2><span class="badge">+15 PTS per check</span></div>
         <div class="grid-2">
           <div class="card">
-            <div class="card-title">Scam &amp; Link Verification</div>
-            <p>Paste a suspicious link or message to check for warning signs.</p>
-            <div class="field">
-              <textarea id="verifyTxt" rows="3" class="textarea" placeholder="Paste URL or message here..."></textarea>
-            </div>
+            <div class="art-box"><span class="art-badge">ONKVA SHIELD • LINK &amp; MESSAGE CHECK</span></div>
+            <div class="card-title">Scam &amp; Link Verification <span class="badge">SAFETY</span></div>
+            <p>Paste a suspicious link, grant alert, or message below to check for common scam warning signs.</p>
+            <div class="field"><textarea id="verifyTxt" rows="3" class="textarea" placeholder="Paste any suspicious URL or message..."></textarea></div>
             <button type="button" class="btn btn-primary" style="width: 100%;" id="btnCheckScam">Check Safety Now</button>
-            <div id="verifyOut" class="out-box">Ready. Paste a link above to check for warning signs.</div>
+            <div id="verifyOut" class="out-box">Ready. Paste a link or message above to check for warning signs.</div>
+          </div>
+          <div class="card">
+            <div class="art-box"><span class="art-badge">ONKVA AI • CLEAR EVERYDAY DRAFTS</span></div>
+            <div class="card-title">Everyday AI Helper <span class="badge">STUDY &amp; WORK</span></div>
+            <p>Get clear help breaking down topics simply, outlining applications, or writing polite messages.</p>
+            <div class="field"><select id="aiTopicMode" class="select"><option value="Explain Simply">Explain a Topic Simply</option><option value="Draft Note">Draft an Application / Note</option><option value="Clear Message">Write a Clear Message</option></select></div>
+            <div class="field"><textarea id="aiTopicTxt" rows="2" class="textarea" placeholder="Example: Explain why checking links before clicking matters"></textarea></div>
+            <button type="button" class="btn btn-primary" style="width: 100%;" id="btnRunAi">Generate Draft</button>
+            <div id="aiOut" class="out-box">Ready. Pick a mode and enter your topic above.</div>
           </div>
         </div>
       </section>
 
-      <!-- ==================== PAGE: POINTS & VIP ==================== -->
-      <section id="page-points" class="page">
-        <div class="sec-head">
-          <h2>Points &amp; Cashout</h2>
-          <span class="badge">Onlineflows</span>
+      <section id="page-bots" class="page">
+        <div class="sec-head"><h2>Connected Bots Ecosystem</h2><span class="badge">One Shared Balance</span></div>
+        <div class="grid-3">
+          <div class="card"><div class="card-title">ONKVA Bot <span class="badge">MAIN BOT</span></div><p>Your main Telegram bot link for daily check-ins, safety checks, AI tools, and launching the Mini App.</p><a href="https://t.me/onkva_bot" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="width: 100%;">Open Telegram Bot ↗</a></div>
+          <div class="card"><div class="card-title">CGPA Calculator <span class="badge">STUDENTS</span></div><p>Helps students compute GPA cleanly while keeping study engagement points synced.</p><button type="button" class="btn btn-ghost btn-sm" style="width: 100%;" data-sync-bot="cgpa_calc" data-sync-title="CGPA Calculator Sync" data-sync-pts="20">Test +20 PTS Sync</button></div>
+          <div class="card"><div class="card-title">FUWUKARI Link Up <span class="badge">COMMUNITY</span></div><p>Connects students and community members for study circles, announcements, and peer activities.</p><button type="button" class="btn btn-ghost btn-sm" style="width: 100%;" data-sync-bot="fuwari_linkup" data-sync-title="FUWARI Link Up Sync" data-sync-pts="25">Test +25 PTS Sync</button></div>
         </div>
+      </section>
+
+      <section id="page-opportunities" class="page">
+        <div class="sec-head"><h2>Curated Opportunities</h2><span class="badge">Screened &amp; Clear</span></div>
+        <div class="grid-3">
+          <div class="card"><div class="card-title">Scholarships &amp; Study Grants <span class="badge">STUDENTS</span></div><p>Highlights academic awards, skill scholarships, and learning programs.</p><button type="button" class="btn btn-ghost btn-sm" data-sync-bot="onkva_hub" data-sync-title="Saved Scholarship Lead" data-sync-pts="10">Save &amp; Earn +10 PTS</button></div>
+          <div class="card"><div class="card-title">Digital &amp; Remote Entry Roles <span class="badge">CAREERS</span></div><p>Surfaces beginner-friendly digital tasks and remote roles screened for common red flags.</p><button type="button" class="btn btn-ghost btn-sm" data-sync-bot="onkva_hub" data-sync-title="Saved Role Lead" data-sync-pts="10">Save &amp; Earn +10 PTS</button></div>
+          <div class="card"><div class="card-title">Invite Friends &amp; Peers <span class="badge">SHARE</span></div><p>Share your ONKVA invite link with friends and classmates.</p><button type="button" class="btn btn-primary btn-sm" id="btnCopyInvite">Copy Invite Link</button></div>
+        </div>
+      </section>
+
+      <section id="page-arcade" class="page">
+        <div class="sec-head"><h2>ONKVA Arcade</h2><span class="badge">Play &amp; Earn</span></div>
+        <div class="card" style="margin-bottom: 16px; border-color: var(--brand-border);">
+          <div class="card-title">How Games Work <span class="badge">VIP BENEFIT</span></div>
+          <p style="margin-bottom: 0;">Free users watch a short ad to play. <strong>VIP users skip all ads</strong> and earn 2X points!</p>
+        </div>
+        <div class="grid-3">
+          <div class="card"><div class="art-box"><span class="art-badge">SPIN THE WHEEL</span></div><div class="card-title">Daily Fortune <span class="badge">FREE</span></div><p>Spin the wheel to win between 10 and 200 points.</p><button type="button" class="btn btn-primary btn-sm" style="width: 100%;" data-game="spin">Watch Ad &amp; Spin</button></div>
+          <div class="card"><div class="art-box"><span class="art-badge">TAP THE LOGO</span></div><div class="card-title">Speed Tapper <span class="badge">HOT</span></div><p>Tap the ONKVA logo as fast as you can in 30 seconds.</p><button type="button" class="btn btn-primary btn-sm" style="width: 100%;" data-game="tap">Watch Ad &amp; Play</button></div>
+          <div class="card"><div class="art-box"><span class="art-badge">TRIVIA QUIZ</span></div><div class="card-title">Brain Teaser <span class="badge">STUDY</span></div><p>Answer 3 questions correctly to earn bonus points.</p><button type="button" class="btn btn-primary btn-sm" style="width: 100%;" data-game="trivia">Watch Ad &amp; Play</button></div>
+        </div>
+      </section>
+
+      <section id="page-points" class="page">
+        <div class="sec-head"><h2>Points System &amp; VIP Membership</h2><span class="badge">Onlineflows</span></div>
         <div class="grid-2">
           <div class="card">
-            <div class="sec-head">
-              <h2>Request Cashout</h2>
-            </div>
+            <div class="sec-head"><h2>Points &amp; Cashout Preview</h2><span class="badge">CENTRAL LEDGER</span></div>
             <div style="padding: 14px; border-radius: var(--radius-sm); background: var(--bg-base); border: 1px solid var(--brand-line); margin-bottom: 12px;">
-              <div class="k-label">Available Balance</div>
+              <div class="k-label">Available Points Balance</div>
               <div id="walletPts" class="k-val" style="font-size: 1.75rem; color: var(--brand);">0 PTS</div>
               <div class="k-sub">Min cashout: 10,000 PTS • 10,000 PTS = ₦1,000</div>
             </div>
-            <div class="field">
-              <label for="bankInput">Bank Name</label>
-              <input id="bankInput" type="text" class="input" placeholder="e.g., OPAY, PalmPay, GTBank" />
-            </div>
-            <div class="field">
-              <label for="acctInput">Account Number (10 digits)</label>
-              <input id="acctInput" type="text" maxlength="10" class="input" placeholder="0123456789" />
-            </div>
-            <button type="button" class="btn btn-primary" style="width: 100%;" id="btnCashout">Submit Cashout Request</button>
+            <div class="field"><label for="bankInput">Bank Name</label><input id="bankInput" type="text" class="input" placeholder="e.g., OPAY, PalmPay, GTBank" /></div>
+            <div class="field"><label for="acctInput">Account Number (10 digits)</label><input id="acctInput" type="text" maxlength="10" class="input" placeholder="0123456789" /></div>
+            <button type="button" class="btn btn-primary" style="width: 100%;" id="btnCashout">Submit Cashout Preview</button>
           </div>
-
           <div style="display: flex; flex-direction: column; gap: 16px;">
             <div class="card" style="border-color: var(--brand-border);">
               <div class="card-title">ONKVA VIP Pass <span class="badge">2X BOOST</span></div>
-              <p>Skip all ads and earn double points on every game and daily check-in.</p>
-              <div class="btn-row">
-                <button type="button" class="btn btn-primary btn-sm" data-vip-via="Telegram Stars">Preview Stars VIP</button>
-                <button type="button" class="btn btn-ghost btn-sm" data-vip-via="Flutterwave">Preview Web VIP</button>
-              </div>
+              <p>VIP adds 2X point boosts and priority perks using <strong>Telegram Stars</strong> in Telegram or <strong>Flutterwave</strong> under <strong>Onlineflows</strong>.</p>
+              <div class="btn-row"><button type="button" class="btn btn-primary btn-sm" data-vip-via="Telegram Stars">Preview Stars VIP</button><button type="button" class="btn btn-ghost btn-sm" data-vip-via="Flutterwave (Onlineflows)">Preview Flutterwave VIP</button></div>
             </div>
-            <div class="card">
-              <div class="sec-head">
-                <h2>Recent Activity</h2>
-              </div>
-              <div id="txBox">
-                <div class="tx-row"><div class="tx-t">Loading history...</div></div>
-              </div>
-            </div>
+            <div class="card"><div class="sec-head"><h2>Recent Points Activity</h2><span class="badge">LEDGER</span></div><div id="txBox"></div></div>
           </div>
         </div>
       </section>
+
+      <section id="page-info" class="page">
+        <div class="sec-head"><h2>About ONKVA, Privacy Policy &amp; Terms</h2><span class="badge">Pre-Use Info</span></div>
+        <div class="legal-tabs">
+          <button type="button" class="legal-pill active" data-legal="about">About ONKVA</button>
+          <button type="button" class="legal-pill" data-legal="privacy">Privacy Policy</button>
+          <button type="button" class="legal-pill" data-legal="terms">Terms of Use</button>
+        </div>
+        <div id="legal-about" class="legal-panel active card">
+          <div class="card-title">About ONKVA &amp; Onlineflows <span class="badge">LEADERSHIP</span></div>
+          <p><strong>ONKVA</strong> stands for <strong>Onlineflows Network for Knowledge, Verification &amp; AI</strong>. It is operated under <strong>Onlineflows</strong>, led by Founder &amp; CEO <strong>Nduka, Favour Chinecherem</strong>.</p>
+          <ul class="bullets"><li><strong>Purpose:</strong> Bring link/message safety checks, everyday AI drafting, curated opportunities, connected bots, and synchronized points into one place.</li><li><strong>Official Bot Entry:</strong> Connect with our Telegram bot via <a href="https://t.me/onkva_bot" target="_blank" rel="noopener" style="color: var(--brand);">@onkva_bot</a>.</li></ul>
+        </div>
+        <div id="legal-privacy" class="legal-panel card">
+          <div class="card-title">ONKVA Privacy Policy <span class="badge">DATA CARE</span></div>
+          <p>We respect your privacy and aim to keep data handling straightforward and transparent across the ONKVA web portal, Telegram Mini App, and connected bots.</p>
+        </div>
+        <div id="legal-terms" class="legal-panel card">
+          <div class="card-title">ONKVA Terms of Use <span class="badge">PRE-USE TERMS</span></div>
+          <p>By using ONKVA during its pre-use launch, you agree to use the platform fairly, lawfully, and with clear expectations.</p>
+        </div>
+      </section>
+
+      <footer>
+        <div class="footer-top"><div><strong>ONKVA</strong> — Onlineflows Network</div><div>Operated by <strong>Onlineflows</strong> • CEO: Nduka, Favour Chinecherem</div></div>
+        <div class="footer-links"><button type="button" class="footer-link" data-page="info" data-legal="about">About</button><button type="button" class="footer-link" data-page="info" data-legal="privacy">Privacy</button><button type="button" class="footer-link" data-page="info" data-legal="terms">Terms</button><a class="footer-link" href="https://t.me/onkva_bot" target="_blank" rel="noopener">Telegram Bot ↗</a></div>
+      </footer>
     </div>
   </div>
 </div>
 
-<!-- BOTTOM NAV -->
 <nav class="bottom-nav">
-  <button type="button" class="mob-btn active" data-page="home">
-    <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-    <span>Home</span>
-  </button>
-  <button type="button" class="mob-btn" data-page="verify">
-    <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-    <span>Verify</span>
-  </button>
-  <button type="button" class="mob-btn" data-page="points">
-    <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M16 12h.01"/></svg>
-    <span>Wallet</span>
-  </button>
+  <button type="button" class="mob-btn active" data-page="home"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Home</span></button>
+  <button type="button" class="mob-btn" data-page="verify"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Verify</span></button>
+  <button type="button" class="mob-btn" data-page="bots"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="8" width="18" height="12" rx="3"/><path d="M12 2v6"/></svg><span>Bots</span></button>
+  <button type="button" class="mob-btn" data-page="opportunities"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg><span>Explore</span></button>
+  <button type="button" class="mob-btn" data-page="arcade"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M14.5 10c-.83 0-1.5-.67-1.5-1.5v-5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5v5c0 .83-.67 1.5-1.5 1.5z"/><path d="M20.5 10H19V8.5c0-.83-.67-1.5-1.5-1.5S16 7.67 16 8.5V10h-1.5c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5H16v1.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5V13h1.5c.83 0 1.5-.67 1.5-1.5s-.67-1.5-1.5-1.5z"/><path d="M9.5 14c-.83 0-1.5-.67-1.5-1.5v-5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5v5c0 .83-.67 1.5-1.5 1.5z"/><path d="M5 10H3.5c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5H5v1.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5V13h1.5c.83 0 1.5-.67 1.5-1.5s-.67-1.5-1.5-1.5H8V8.5c0-.83-.67-1.5-1.5-1.5S5 7.67 5 8.5V10z"/></svg><span>Play</span></button>
+  <button type="button" class="mob-btn" data-page="points"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M16 12h.01"/></svg><span>Points</span></button>
+  <button type="button" class="mob-btn" data-page="info" data-legal="about"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>About</span></button>
 </nav>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -272,8 +361,8 @@
   // ——— STATE ———
   const state = {
     id: "LOADING...",
-    name: "ONKVA Member",
-    pts: 0, // Starts at 0 while loading
+    name: "Early Explorer",
+    pts: 0, // Starts at 0
     vip: false,
     dailyClaimed: false,
     txs: []
@@ -281,7 +370,6 @@
 
   let toastTimer = null;
 
-  // ——— TOAST NOTIFICATIONS ———
   function notify(msg) {
     const t = document.getElementById("toast");
     if (!t) return;
@@ -291,28 +379,30 @@
     toastTimer = setTimeout(() => t.classList.remove("show"), 3000);
   }
 
-  // ——— PAGE NAVIGATION ———
-  function goPage(page) {
+  function switchLegal(tab) {
+    const targetTab = tab || "about";
+    document.querySelectorAll(".legal-pill").forEach((pill) => {
+      pill.classList.toggle("active", pill.dataset.legal === targetTab);
+    });
+    document.querySelectorAll(".legal-panel").forEach((panel) => {
+      panel.classList.toggle("active", panel.id === "legal-" + targetTab);
+    });
+  }
+
+  function goPage(page, legalTab) {
     const targetPage = document.getElementById("page-" + page);
     if (!targetPage) return;
-
     document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
     targetPage.classList.add("active");
-
-    document.querySelectorAll(".mob-btn").forEach((btn) => {
+    document.querySelectorAll(".nav-item, .mob-btn").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.page === page);
     });
-
+    if (page === "info") switchLegal(legalTab || "about");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  // ——— RENDER UI ———
   function render() {
-    const setText = (id, val) => {
-      const el = document.getElementById(id);
-      if (el) el.textContent = val;
-    };
-
+    const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
     setText("sideId", state.id);
     setText("statId", state.id);
     setText("sideUser", state.name);
@@ -321,7 +411,6 @@
     setText("walletPts", state.pts.toLocaleString() + " PTS");
     setText("statTier", state.vip ? "VIP 2X" : "STANDARD");
 
-    // Update Daily Claim Button
     const dailyBtn = document.getElementById("btnClaimDaily");
     if (dailyBtn) {
       if (state.dailyClaimed) {
@@ -335,36 +424,22 @@
       }
     }
 
-    // Render Transactions
     const txBox = document.getElementById("txBox");
-    if (txBox && state.txs.length > 0) {
-      txBox.innerHTML = state.txs.slice(0, 5).map((x) => `
-        <div class="tx-row">
-          <div>
-            <div class="tx-t">${x.title}</div>
-            <div class="tx-s">${x.bot} • ${x.when}</div>
-          </div>
-          <div class="tx-a">${x.delta >= 0 ? "+" : ""}${x.delta} PTS</div>
-        </div>
+    if (txBox) {
+      txBox.innerHTML = state.txs.slice(0, 6).map((x) => `
+        <div class="tx-row"><div><div class="tx-t">${x.title}</div><div class="tx-s">${x.bot} • ${x.when}</div></div><div class="tx-a">${x.delta >= 0 ? "+" : ""}${x.delta} PTS</div></div>
       `).join("");
     }
   }
 
   // ——— CLAIM DAILY (LIVE DATABASE WITH LOADING STATE) ———
   async function claimDaily() {
-    if (state.dailyClaimed) {
-      return notify("You already claimed today's reward. Come back tomorrow!");
-    }
-
+    if (state.dailyClaimed) return notify("You already claimed today's reward. Come back tomorrow!");
     const tg = window.Telegram && window.Telegram.WebApp;
-    if (!tg || !tg.initDataUnsafe || !tg.initDataUnsafe.user) {
-        return notify("Please open this app inside Telegram to claim points.");
-    }
+    if (!tg || !tg.initDataUnsafe || !tg.initDataUnsafe.user) return notify("Please open this app inside Telegram to claim points.");
     
     const telegramId = tg.initDataUnsafe.user.id;
     const btn = document.getElementById("btnClaimDaily");
-    
-    // Show loading state
     btn.textContent = "Loading...";
     btn.style.opacity = "0.7";
 
@@ -372,13 +447,8 @@
       const response = await fetch("https://onkva-production.up.railway.app/earn", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          telegram_id: String(telegramId),
-          points: 50,
-          activity_code: "daily_checkin"
-        })
+        body: JSON.stringify({ telegram_id: String(telegramId), points: 50, activity_code: "daily_checkin" })
       });
-      
       const data = await response.json();
       
       if (data.status === "success") {
@@ -399,7 +469,88 @@
     }
   }
 
-  // ——— TELEGRAM INIT & DATABASE SYNC ———
+  // ——— GAMES & VIP AD SKIP ———
+  async function playGame(gameType) {
+    const btn = document.querySelector(`[data-game="${gameType}"]`);
+    
+    if (state.vip) {
+      notify("👑 VIP Perk: Ads Skipped! Playing game...");
+      await triggerGameWin(gameType, 50); // VIPs get 50 pts
+    } else {
+      btn.textContent = "Watching Ad...";
+      btn.style.opacity = "0.7";
+      notify("📺 Watching 15s Ad...");
+      
+      setTimeout(async () => {
+        await triggerGameWin(gameType, 25); // Free users get 25 pts
+        btn.textContent = "Play Again";
+        btn.style.opacity = "1";
+      }, 3000); // Simulated ad
+    }
+  }
+
+  async function triggerGameWin(gameType, pointsEarned) {
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (!tg || !tg.initDataUnsafe || !tg.initDataUnsafe.user) return notify("Open inside Telegram.");
+    const telegramId = tg.initDataUnsafe.user.id;
+    
+    try {
+      const response = await fetch("https://onkva-production.up.railway.app/earn", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ telegram_id: String(telegramId), points: pointsEarned, activity_code: gameType })
+      });
+      const data = await response.json();
+      
+      if (data.status === "success") {
+        state.pts = data.new_balance;
+        state.txs.unshift({ title: `${gameType} Game`, bot: "Arcade", delta: pointsEarned, when: "Just now" });
+        render();
+        notify(`🎮 You won ${pointsEarned} PTS from ${gameType}!`);
+      } else {
+        notify("⚠️ " + data.message);
+      }
+    } catch (err) {
+      notify("Error saving points.");
+    }
+  }
+
+  // ——— SIMULATED OTHER ACTIONS ———
+  function checkScam() {
+    const out = document.getElementById("verifyOut");
+    out.style.borderColor = "var(--brand)";
+    out.innerHTML = `<strong style="color:var(--brand);">Check Complete:</strong>\nAlways confirm the official site before sharing details.`;
+    notify("Scam check complete.");
+  }
+
+  function runAi() {
+    const out = document.getElementById("aiOut");
+    out.style.borderColor = "var(--brand)";
+    out.innerHTML = `<strong style="color:var(--brand);">Draft Generated:</strong>\nHere is your draft...`;
+    notify("Draft generated.");
+  }
+
+  function setVip(via) {
+    state.vip = true;
+    render();
+    notify(`VIP 2X preview active via ${via}!`);
+  }
+
+  function submitCashout() {
+    const bank = document.getElementById("bankInput").value.trim();
+    const acct = document.getElementById("acctInput").value.trim();
+    if (!bank || acct.length !== 10) return notify("Enter a bank name and 10-digit account number.");
+    if (state.pts < 10000) return notify(`Need ${10000 - state.pts} more PTS to reach 10,000 PTS.`);
+    notify("Cashout request recorded.");
+  }
+
+  function copyInvite() {
+    const link = `https://t.me/onkva_bot?start=ref_${state.id}`;
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).catch(() => {});
+    notify("Copied: " + link);
+  }
+
+  // ——— DATABASE SYNC ON LOAD ———
   async function initTg() {
     try {
       const tg = window.Telegram && window.Telegram.WebApp;
@@ -409,28 +560,19 @@
         const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
         
         if (u) {
-          state.name = [u.first_name, u.last_name].filter(Boolean).join(" ") || (u.username ? "@" + u.username : "ONKVA Member");
+          state.name = [u.first_name, u.last_name].filter(Boolean).join(" ") || "ONKVA Member";
           
-          const registerPayload = {
-            telegram_id: String(u.id),
-            username: u.username || "",
-            full_name: u.first_name || ""
-          };
-
           try {
-            // Register / Sync User
             const regResponse = await fetch("https://onkva-production.up.railway.app/register", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(registerPayload)
+              body: JSON.stringify({ telegram_id: String(u.id), username: u.username || "", full_name: u.first_name || "" })
             });
             const regData = await regResponse.json();
             
             if (regData.status === "success") {
-              // Fetch Real Balance
               const balanceResponse = await fetch(`https://onkva-production.up.railway.app/balance/${u.id}`);
               const balanceData = await balanceResponse.json();
-              
               if (balanceData.status === "success") {
                 state.pts = balanceData.balance;
                 state.vip = balanceData.is_vip;
@@ -438,33 +580,40 @@
               }
             }
           } catch (apiErr) {
-            console.log("Database is sleeping. Displaying default UI.", apiErr);
+            console.log("Database sync failed.", apiErr);
           }
         }
       }
-    } catch (_) { /* ignore errors */ }
-    
+    } catch (_) { /* ignore */ }
     render();
   }
 
-  // ——— EVENT LISTENERS ———
+  // ——— BIND EVENTS ———
   document.addEventListener("DOMContentLoaded", () => {
-    // Nav Buttons
-    document.querySelectorAll("[data-page]").forEach((btn) => {
-      btn.addEventListener("click", (e) => {
-        e.preventDefault();
-        goPage(btn.dataset.page);
-      });
+    const selector = "[data-page], .legal-pill, [data-sync-bot], [data-vip-via], [data-game], #btnClaimDaily, #btnCheckScam, #btnRunAi, #btnCashout, #btnCopyInvite";
+    
+    document.addEventListener("click", (event) => {
+      const target = event.target.closest(selector);
+      if (!target) return;
+      if (target.tagName === "A") return;
+      event.preventDefault();
+
+      if (target.dataset.page) { goPage(target.dataset.page, target.dataset.legal); return; }
+      if (target.classList.contains("legal-pill") && target.dataset.legal) { switchLegal(target.dataset.legal); return; }
+      if (target.dataset.game) { playGame(target.dataset.game); return; }
+      if (target.dataset.vipVia) { setVip(target.dataset.vipVia); return; }
+      if (target.dataset.syncBot) { notify("Sync simulated."); return; }
+      
+      if (target.id === "btnClaimDaily") { claimDaily(); return; }
+      if (target.id === "btnCheckScam") { checkScam(); return; }
+      if (target.id === "btnRunAi") { runAi(); return; }
+      if (target.id === "btnCashout") { submitCashout(); return; }
+      if (target.id === "btnCopyInvite") { copyInvite(); return; }
     });
 
-    // Claim Button
-    const claimBtn = document.getElementById("btnClaimDaily");
-    if (claimBtn) claimBtn.addEventListener("click", claimDaily);
-
-    // Init App
     initTg();
   });
 })();
 </script>
 </body>
-        </html>
+          </html>
