@@ -144,3 +144,18 @@ app.post('/cashout', async (req, res) => {
         res.json({ status: "success", message: "Cashout request submitted to Admin for approval." });
     } catch (err) { res.status(500).json({ error: err.message }); }
 });
+// 7. ADMIN APPROVAL ENDPOINT
+app.post('/admin/approve', async (req, res) => {
+    const { onkva_id } = req.body;
+    
+    try {
+        // Update the status from PENDING to PAID
+        const { error } = await supabase.from('withdrawals')
+            .update({ status: 'PAID' })
+            .eq('onkva_id', onkva_id)
+            .eq('status', 'PENDING'); // Only update if it's still pending
+
+        if (error) throw error;
+        res.json({ status: "success", message: "Withdrawal marked as paid." });
+    } catch (err) { res.status(500).json({ error: err.message }); }
+});
