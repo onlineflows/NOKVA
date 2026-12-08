@@ -478,8 +478,8 @@
   btn.textContent = "📺 Opening Bot...";
   btn.style.opacity = "0.7";
 
-  // 1. OPEN THE TELEGRAM BOT WITH THE /ad COMMAND
-  tg.openTelegramLink("https://t.me/onkva_bot?start=/ad");
+  // 1. OPEN THE TELEGRAM BOT (Removed the slash before ad)
+  tg.openTelegramLink("https://t.me/onkva_bot?start=ad");
 
   // 2. GIVE THEM 3 POINTS AFTER 5 SECONDS
   setTimeout(async () => {
@@ -521,8 +521,8 @@ async function playGame(gameType) {
     btn.textContent = "📺 Opening Bot...";
     btn.style.opacity = "0.7";
     
-    // 1. OPEN THE TELEGRAM BOT WITH THE /ad COMMAND
-    tg.openTelegramLink("https://t.me/onkva_bot?start=/ad");
+    // 1. OPEN THE TELEGRAM BOT (Removed the slash before ad)
+    tg.openTelegramLink("https://t.me/onkva_bot?start=ad");
 
     // 2. GIVE POINTS AFTER 5 SECONDS
     setTimeout(async () => {
