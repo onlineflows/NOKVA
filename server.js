@@ -1,85 +1,76 @@
 const express = require('express');
 const { createClient } = require('@supabase/supabase-js');
+const cors = require('cors');
 const app = express();
 
+app.use(cors());
 app.use(express.json());
 
-const SUPABASE_URL = process.env.SUPABASE_URL;
-const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_KEY;
-const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY);
+const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY);
 
-// --- 1. REGISTRATION ---
+// 1. REGISTER & WELCOME BONUS (200 PTS)
 app.post('/register', async (req, res) => {
+    const { telegram_id, username, full_name } = req.body;
     try {
-        const { telegram_id, username, full_name } = req.body;
-        console.log("Register attempt for:", telegram_id);
-
-        const { data: existingUser, error: fetchError } = await supabase
-            .from('users')
-            .select('*')
-            .eq('telegram_id', telegram_id)
-            .maybeSingle();
-
-        if (existingUser) {
-            return res.json({ status: "success", message: "exists", user: existingUser });
-        }
+        const { data: existing } = await supabase.from('users').select('*').eq('telegram_id', telegram_id).maybeSingle();
+        if (existing) return res.json({ status: "success", user: existing });
 
         const onkva_id = 'ONK-' + telegram_id.toString().slice(-6);
-        const referral_code = 'REF-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+        const { data: newUser, error } = await supabase.from('users').insert([{ 
+            onkva_id, telegram_id, username, full_name, points_balance: 200 
+        }]).select().single();
 
-        const { data: newUser, error: insertError } = await supabase
-            .from('users')
-            .insert([{ 
-                onkva_id, 
-                telegram_id: Number(telegram_id), 
-                username: username || '', 
-                full_name: full_name || '', 
-                referral_code,
-                points_balance: 0 
-            }])
-            .select().single();
-
-        if (insertError) {
-            console.error("Insert Error:", insertError);
-            return res.status(500).json({ error: insertError.message });
-        }
+        if (error) throw error;
         res.json({ status: "success", user: newUser });
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
+    } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-// --- 2. EARN POINTS ---
-app.post('/earn', async (req, res) => {
-    try {
-        const { telegram_id, points, activity_code } = req.body;
-        
-        const { data: user, error: fetchError } = await supabase
-            .from('users')
-            .select('points_balance, onkva_id')
-            .eq('telegram_id', telegram_id)
-            .maybeSingle();
+// 2. BALANCE
+app.get('/balance/:telegram_id', async (req, res) => {
+    const { data: user } = await supabase.from('users').select('*').eq('telegram_id', req.params.telegram_id).maybeSingle();
+    if (!user) return res.status(404).json({ error: "User not found" });
+    res.json({ status: "success", balance: user.points_balance, onkva_id: user.onkva_id });
+});
 
+// 3. EARN (Daily Lock + Games)
+app.post('/earn', async (req, res) => {
+    const { telegram_id, points, activity_code } = req.body;
+    try {
+        const { data: user } = await supabase.from('users').select('*').eq('telegram_id', telegram_id).maybeSingle();
         if (!user) return res.status(404).json({ error: "User not found" });
 
-        const newBalance = Number(user.points_balance) + Number(points);
+        const today = new Date().toISOString().split('T')[0];
+        // Check if they already claimed this specific action today
+        const { data: existingTx } = await supabase.from('transactions')
+            .select('*').eq('onkva_id', user.onkva_id).eq('activity_code', activity_code).gte('created_at', `${today}T00:00:00.000Z`).maybeSingle();
 
+        if (existingTx) return res.json({ status: "error", message: "Already claimed today. Come back tomorrow!" });
+
+        const newBalance = user.points_balance + points;
         await supabase.from('users').update({ points_balance: newBalance }).eq('telegram_id', telegram_id);
-
-        await supabase.from('transactions').insert([{
-            onkva_id: user.onkva_id,
-            source_bot_code: 'ONKVA_HUB',
-            tx_type: 'EARN',
-            activity_code: activity_code || 'daily',
-            points_delta: Number(points),
-            balance_after: newBalance
-        }]);
+        await supabase.from('transactions').insert([{ onkva_id: user.onkva_id, tx_type: 'EARN', activity_code, points_delta: points, balance_after: newBalance }]);
 
         res.json({ status: "success", new_balance: newBalance });
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
+    } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+// 4. AI GENERATOR (Real API Connection Placeholder)
+app.post('/ai', async (req, res) => {
+    const { prompt } = req.body;
+    // IN THE FUTURE: Connect this to OpenAI or Gemini API here
+    res.json({ status: "success", text: `ONKVA AI says: Here is a clear draft for "${prompt}". Make sure to verify your sources!` });
+});
+
+// 5. SCAM CHECKER (Real Logic)
+app.post('/verify', async (req, res) => {
+    const { text } = req.body;
+    const flags = [];
+    if (text.includes('http://')) flags.push("Unencrypted link detected.");
+    if (text.includes('bit.ly') || text.includes('tinyurl')) flags.push("Shortened link detected. Be careful.");
+    if (text.match(/(pay|fee|urgent)/i)) flags.push("Mentions payment or urgency. High risk.");
+    
+    res.json({ status: "success", risk: flags.length > 0 ? "HIGH" : "LOW", flags });
 });
 
 const PORT = process.env.PORT || 8080;
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+app.listen(PORT, () => console.log(`ONKVA Brain running on port ${PORT}`));
