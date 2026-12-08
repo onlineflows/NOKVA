@@ -587,6 +587,274 @@
     } catch (_) { /* ignore */ }
     render();
   }
+<script>
+(function () {
+  "use strict";
+
+  // ——— STATE ———
+  const state = {
+    id: "LOADING...",
+    name: "Early Explorer",
+    pts: 0,
+    vip: false,
+    dailyClaimed: false,
+    txs: []
+  };
+
+  let toastTimer = null;
+
+  function notify(msg) {
+    const t = document.getElementById("toast");
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 3000);
+  }
+
+  function switchLegal(tab) {
+    const targetTab = tab || "about";
+    document.querySelectorAll(".legal-pill").forEach((pill) => {
+      pill.classList.toggle("active", pill.dataset.legal === targetTab);
+    });
+    document.querySelectorAll(".legal-panel").forEach((panel) => {
+      panel.classList.toggle("active", panel.id === "legal-" + targetTab);
+    });
+  }
+
+  function goPage(page, legalTab) {
+    const targetPage = document.getElementById("page-" + page);
+    if (!targetPage) return;
+    document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
+    targetPage.classList.add("active");
+    document.querySelectorAll(".nav-item, .mob-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.page === page);
+    });
+    if (page === "info") switchLegal(legalTab || "about");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function render() {
+    const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    setText("sideId", state.id);
+    setText("statId", state.id);
+    setText("sideUser", state.name);
+    setText("topPts", state.pts.toLocaleString() + " PTS");
+    setText("statPts", state.pts.toLocaleString());
+    setText("walletPts", state.pts.toLocaleString() + " PTS");
+    setText("statTier", state.vip ? "VIP 2X" : "STANDARD");
+
+    const dailyBtn = document.getElementById("btnClaimDaily");
+    if (dailyBtn) {
+      if (state.dailyClaimed) {
+        dailyBtn.textContent = "✅ Claimed Today";
+        dailyBtn.style.opacity = "0.5";
+        dailyBtn.style.pointerEvents = "none";
+      } else {
+        dailyBtn.textContent = "Claim +50 Pre-Use PTS";
+        dailyBtn.style.opacity = "1";
+        dailyBtn.style.pointerEvents = "auto";
+      }
+    }
+
+    const txBox = document.getElementById("txBox");
+    if (txBox) {
+      txBox.innerHTML = state.txs.slice(0, 6).map((x) => `
+        <div class="tx-row"><div><div class="tx-t">${x.title}</div><div class="tx-s">${x.bot} • ${x.when}</div></div><div class="tx-a">${x.delta >= 0 ? "+" : ""}${x.delta} PTS</div></div>
+      `).join("");
+    }
+  }
+
+  // ——— CLAIM DAILY (LIVE DATABASE) ———
+  async function claimDaily() {
+    if (state.dailyClaimed) return notify("You already claimed today's reward. Come back tomorrow!");
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (!tg || !tg.initDataUnsafe || !tg.initDataUnsafe.user) return notify("Please open this app inside Telegram to claim points.");
+    
+    const telegramId = tg.initDataUnsafe.user.id;
+    const btn = document.getElementById("btnClaimDaily");
+    btn.textContent = "Loading...";
+    btn.style.opacity = "0.7";
+
+    try {
+      const response = await fetch("https://onkva-production.up.railway.app/earn", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ telegram_id: String(telegramId), points: 50, activity_code: "daily_checkin" })
+      });
+      const data = await response.json();
+      
+      if (data.status === "success") {
+        state.pts = data.new_balance;
+        state.dailyClaimed = true;
+        state.txs.unshift({ title: "Daily Check-In", bot: "Mini App", delta: 50, when: "Just now" });
+        render();
+        notify("✅ +50 PTS Added to your account!");
+      } else {
+        state.dailyClaimed = true;
+        render();
+        notify("⚠️ " + data.message);
+      }
+    } catch (err) {
+      notify("Error connecting to database. Try again.");
+      btn.textContent = "Claim +50 Pre-Use PTS";
+      btn.style.opacity = "1";
+    }
+  }
+
+  // ——— GAMES (VIP SKIP + LIVE DATABASE) ———
+  async function playGame(gameType) {
+    const btn = document.querySelector(`[data-game="${gameType}"]`);
+    
+    if (state.vip) {
+      notify("👑 VIP Perk: Ads Skipped! Playing game...");
+      await triggerGameWin(gameType, 50);
+    } else {
+      btn.textContent = "Watching Ad...";
+      btn.style.opacity = "0.7";
+      notify("📺 Watching 15s Ad...");
+      
+      setTimeout(async () => {
+        await triggerGameWin(gameType, 25);
+        btn.textContent = "Play Again";
+        btn.style.opacity = "1";
+      }, 3000);
+    }
+  }
+
+  async function triggerGameWin(gameType, pointsEarned) {
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (!tg || !tg.initDataUnsafe || !tg.initDataUnsafe.user) return notify("Open inside Telegram.");
+    const telegramId = tg.initDataUnsafe.user.id;
+    
+    try {
+      const response = await fetch("https://onkva-production.up.railway.app/earn", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ telegram_id: String(telegramId), points: pointsEarned, activity_code: gameType })
+      });
+      const data = await response.json();
+      
+      if (data.status === "success") {
+        state.pts = data.new_balance;
+        state.txs.unshift({ title: `${gameType} Game`, bot: "Arcade", delta: pointsEarned, when: "Just now" });
+        render();
+        notify(`🎮 You won ${pointsEarned} PTS from ${gameType}!`);
+      } else {
+        notify("⚠️ " + data.message);
+      }
+    } catch (err) {
+      notify("Error saving points.");
+    }
+  }
+
+  // ——— SCAM CHECKER (LIVE DATABASE) ———
+  async function checkScam() {
+    const input = document.getElementById("verifyTxt").value.trim();
+    const out = document.getElementById("verifyOut");
+    if (!input) return notify("Paste a link or message first.");
+    
+    out.innerHTML = "Scanning database for scam patterns...";
+
+    try {
+      const response = await fetch("https://onkva-production.up.railway.app/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: input })
+      });
+      const data = await response.json();
+      
+      out.style.borderColor = data.risk === "HIGH" ? "red" : "var(--brand)";
+      out.innerHTML = `<strong>Risk Level: ${data.risk}</strong>\n\n` + data.flags.map(f => `• ${f}`).join('\n');
+      notify("Scan complete.");
+    } catch (err) {
+      out.innerHTML = "Error connecting to server.";
+    }
+  }
+
+  // ——— AI GENERATOR (LIVE DATABASE) ———
+  async function runAi() {
+    const prompt = document.getElementById("aiTopicTxt").value.trim();
+    const out = document.getElementById("aiOut");
+    if (!prompt) return notify("Enter a topic first.");
+
+    out.innerHTML = "ONKVA AI is generating your draft...";
+    out.style.borderColor = "var(--brand)";
+
+    try {
+      const response = await fetch("https://onkva-production.up.railway.app/ai", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt: prompt })
+      });
+      const data = await response.json();
+      out.innerHTML = data.text;
+      notify("AI Draft generated!");
+    } catch (err) {
+      out.innerHTML = "Error connecting to AI server.";
+    }
+  }
+
+  // ——— CASHOUT ———
+  async function submitCashout() {
+    const bank = document.getElementById("bankInput").value.trim();
+    const acct = document.getElementById("acctInput").value.trim();
+    if (!bank || acct.length !== 10) return notify("Enter a bank name and 10-digit account number.");
+    if (state.pts < 10000) return notify(`Need ${10000 - state.pts} more PTS to reach 10,000 PTS.`);
+    
+    // In the future, we will send this to the /cashout API on Railway
+    notify("Cashout request recorded. Admin will review shortly.");
+  }
+
+  function copyInvite() {
+    const link = `https://t.me/onkva_bot?start=ref_${state.id}`;
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).catch(() => {});
+    notify("Copied: " + link);
+  }
+
+  function setVip(via) {
+    state.vip = true;
+    render();
+    notify(`VIP 2X preview active via ${via}!`);
+  }
+
+  // ——— TELEGRAM INIT & DATABASE SYNC ———
+  async function initTg() {
+    try {
+      const tg = window.Telegram && window.Telegram.WebApp;
+      if (tg && tg.initData) {
+        tg.ready();
+        tg.expand();
+        const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+        
+        if (u) {
+          state.name = [u.first_name, u.last_name].filter(Boolean).join(" ") || "ONKVA Member";
+          
+          try {
+            const regResponse = await fetch("https://onkva-production.up.railway.app/register", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ telegram_id: String(u.id), username: u.username || "", full_name: u.first_name || "" })
+            });
+            const regData = await regResponse.json();
+            
+            if (regData.status === "success") {
+              const balanceResponse = await fetch(`https://onkva-production.up.railway.app/balance/${u.id}`);
+              const balanceData = await balanceResponse.json();
+              if (balanceData.status === "success") {
+                state.pts = balanceData.balance;
+                state.vip = balanceData.is_vip;
+                if (balanceData.onkva_id) state.id = balanceData.onkva_id;
+              }
+            }
+          } catch (apiErr) {
+            console.log("Database sync failed.", apiErr);
+          }
+        }
+      }
+    } catch (_) { /* ignore */ }
+    render();
+  }
 
   // ——— BIND EVENTS ———
   document.addEventListener("DOMContentLoaded", () => {
