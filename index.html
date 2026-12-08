@@ -581,14 +581,48 @@
     } catch (err) { out.innerHTML = "Error connecting."; }
   }
 
-  function submitCashout() {
-    const bank = document.getElementById("bankInput").value.trim();
-    const acct = document.getElementById("acctInput").value.trim();
-    if (!bank || acct.length !== 10) return notify("Enter bank and 10-digit account.");
-    if (state.pts < 10000) return notify(`Need ${10000 - state.pts} more PTS.`);
-    notify("Cashout request recorded.");
-  }
+  async function submitCashout() {
+  const bank = document.getElementById("bankInput").value.trim();
+  const acct = document.getElementById("acctInput").value.trim();
+  
+  if (!bank || acct.length !== 10) return notify("Enter bank and 10-digit account.");
+  if (state.pts < 10000) return notify(`Need ${10000 - state.pts} more PTS to reach 10,000.`);
 
+  const tg = window.Telegram && window.Telegram.WebApp;
+  if (!tg || !tg.initDataUnsafe || !tg.initDataUnsafe.user) return notify("Open inside Telegram.");
+
+  const btn = document.getElementById("btnCashout");
+  btn.textContent = "Processing...";
+  btn.style.opacity = "0.7";
+
+  try {
+    const response = await fetch("https://onkva-production.up.railway.app/cashout", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ 
+          telegram_id: String(tg.initDataUnsafe.user.id), 
+          bank_name: bank, 
+          account_number: acct 
+      })
+    });
+    const data = await response.json();
+    
+    if (data.status === "success") {
+      state.pts -= 10000;
+      render();
+      notify("✅ Cashout request sent to Admin!");
+      document.getElementById("bankInput").value = "";
+      document.getElementById("acctInput").value = "";
+    } else {
+      notify("⚠️ " + data.message);
+    }
+  } catch (err) {
+    notify("Error connecting to server.");
+  } finally {
+    btn.textContent = "Submit Cashout Request";
+    btn.style.opacity = "1";
+  }
+  }
   function copyInvite() {
     const link = `https://t.me/onkva_bot?start=ref_${state.id}`;
     if (navigator.clipboard) navigator.clipboard.writeText(link).catch(() => {});
