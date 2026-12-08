@@ -106,6 +106,41 @@ app.post('/cashout', async (req, res) => {
             amount_pts: 10000, amount_naira: 1000.00
         }]);
 
+        // --- NEW: SEND ALERT TO ADMIN BOT ---
+        const ADMIN_BOT_TOKEN = process.env.ADMIN_BOT_TOKEN;
+        const ADMIN_CHAT_ID = process.env.ADMIN_CHAT_ID;
+
+        if (ADMIN_BOT_TOKEN && ADMIN_CHAT_ID) {
+            const adminMessage = `🚨 *NEW CASHOUT REQUEST*\n\n` +
+                                 `👤 User: ${user.username || 'Unknown'}\n` +
+                                 `🆔 ID: ${user.onkva_id}\n` +
+                                 `🏦 Bank: ${bank_name}\n` +
+                                 `💳 Acct: ${account_number}\n` +
+                                 `💰 Amount: ₦1,000 (10,000 PTS)\n\n` +
+                                 `Approve payout via Flutterwave?`;
+            
+            try {
+                await fetch(`https://api.telegram.org/bot${ADMIN_BOT_TOKEN}/sendMessage`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        chat_id: ADMIN_CHAT_ID,
+                        text: adminMessage,
+                        parse_mode: 'Markdown',
+                        reply_markup: {
+                            inline_keyboard: [[
+                                { text: "✅ Approve", callback_data: `approve_${user.onkva_id}` },
+                                { text: "❌ Reject", callback_data: `reject_${user.onkva_id}` }
+                            ]]
+                        }
+                    })
+                });
+            } catch (tgError) {
+                console.error("Failed to send Admin alert:", tgError);
+            }
+        }
+        // ------------------------------------
+
         res.json({ status: "success", message: "Cashout request submitted to Admin for approval." });
     } catch (err) { res.status(500).json({ error: err.message }); }
 });
