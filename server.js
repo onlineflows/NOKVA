@@ -144,6 +144,42 @@ app.post('/cashout', async (req, res) => {
         res.json({ status: "success", message: "Cashout request submitted to Admin for approval." });
     } catch (err) { res.status(500).json({ error: err.message }); }
 });
+
+// 8. ADMIN REJECT ENDPOINT
+app.post('/admin/reject', async (req, res) => {
+    const { onkva_id } = req.body;
+    
+    try {
+        // 1. Find the pending withdrawal
+        const { data: withdrawal } = await supabase.from('withdrawals')
+            .select('*')
+            .eq('onkva_id', onkva_id)
+            .eq('status', 'PENDING')
+            .maybeSingle();
+
+        if (!withdrawal) return res.json({ status: "error", message: "No pending request found." });
+
+        // 2. Mark as REJECTED
+        await supabase.from('withdrawals')
+            .update({ status: 'REJECTED' })
+            .eq('id', withdrawal.id);
+
+        // 3. Refund the points back to the user's balance
+        const { data: user } = await supabase.from('users').select('*').eq('onkva_id', onkva_id).maybeSingle();
+        const refundedBalance = user.points_balance + 10000;
+        
+        await supabase.from('users').update({ points_balance: refundedBalance }).eq('onkva_id', onkva_id);
+
+        // 4. Log the refund
+        await supabase.from('transactions').insert([{ 
+            onkva_id: onkva_id, tx_type: 'EARN', activity_code: 'refund', 
+            points_delta: 10000, balance_after: refundedBalance 
+        }]);
+
+        res.json({ status: "success", message: "Withdrawal rejected and points refunded." });
+    } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
 // 7. ADMIN APPROVAL ENDPOINT
 app.post('/admin/approve', async (req, res) => {
     const { onkva_id } = req.body;
