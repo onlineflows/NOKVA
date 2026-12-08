@@ -195,3 +195,30 @@ app.post('/admin/approve', async (req, res) => {
         res.json({ status: "success", message: "Withdrawal marked as paid." });
     } catch (err) { res.status(500).json({ error: err.message }); }
 });
+
+// 9. MONETAG POSTBACK (Verification)
+app.get('/postback', async (req, res) => {
+    const { user_id, points, secret } = req.query; // Monetag will send these
+
+    // Security: Make sure the request is actually from Monetag
+    if (secret !== "YOUR_SECRET_PASSWORD") {
+        return res.status(403).send("Unauthorized");
+    }
+
+    try {
+        const { data: user } = await supabase.from('users').select('*').eq('telegram_id', user_id).maybeSingle();
+        if (!user) return res.status(404).send("User not found");
+
+        const newBalance = user.points_balance + Number(points);
+        
+        await supabase.from('users').update({ points_balance: newBalance }).eq('telegram_id', user_id);
+        await supabase.from('transactions').insert([{ 
+            onkva_id: user.onkva_id, tx_type: 'EARN', activity_code: 'monetag_ad', 
+            points_delta: Number(points), balance_after: newBalance 
+        }]);
+
+        res.status(200).send("OK");
+    } catch (err) {
+        res.status(500).send("Error");
+    }
+});
