@@ -1,3 +1,5 @@
+const ADMIN_BOT_TOKEN = process.env.ADMIN_BOT_TOKEN; // We will set this in Railway
+const ADMIN_CHAT_ID = process.env.ADMIN_CHAT_ID;     // We will set this in Railway
 const express = require('express');
 const { createClient } = require('@supabase/supabase-js');
 const cors = require('cors');
