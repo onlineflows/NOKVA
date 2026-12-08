@@ -74,3 +74,36 @@ app.post('/verify', async (req, res) => {
 
 const PORT = process.env.PORT || 8080;
 app.listen(PORT, () => console.log(`ONKVA Brain running on port ${PORT}`));
+
+// 6. CASHOUT REQUEST ENDPOINT
+app.post('/cashout', async (req, res) => {
+    const { telegram_id, bank_name, account_number } = req.body;
+    
+    try {
+        const { data: user } = await supabase.from('users').select('*').eq('telegram_id', telegram_id).maybeSingle();
+        if (!user) return res.status(404).json({ error: "User not found" });
+
+        if (user.points_balance < 10000) {
+            return res.json({ status: "error", message: "Minimum cashout is 10,000 PTS." });
+        }
+
+        // Deduct points immediately
+        const newBalance = user.points_balance - 10000;
+        await supabase.from('users').update({ points_balance: newBalance }).eq('telegram_id', telegram_id);
+
+        // Log the transaction
+        await supabase.from('transactions').insert([{ 
+            onkva_id: user.onkva_id, tx_type: 'SPEND', activity_code: 'cashout', 
+            points_delta: -10000, balance_after: newBalance 
+        }]);
+
+        // Create the withdrawal request
+        await supabase.from('withdrawals').insert([{
+            onkva_id: user.onkva_id, telegram_id: telegram_id, 
+            bank_name: bank_name, account_number: account_number,
+            amount_pts: 10000, amount_naira: 1000.00
+        }]);
+
+        res.json({ status: "success", message: "Cashout request submitted to Admin for approval." });
+    } catch (err) { res.status(500).json({ error: err.message }); }
+});
